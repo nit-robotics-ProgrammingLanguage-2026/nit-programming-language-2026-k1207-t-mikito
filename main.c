@@ -1,47 +1,51 @@
 #include <stdio.h>
+#include <string.h>
 
-#define SIZE 10
+#define N 10
+#define EMPTY -1
+#define DEL -2
 
-int main(void)
-{
-    int table[SIZE];
-    for (int i = 0; i < SIZE; i++) table[i] = -1;
+int main(void) {
+    int t[N];
+    for (int i = 0; i < N; i++) t[i] = EMPTY;
 
-    int q, x;
-    char cmd[10];
+    int q;
     if (scanf("%d", &q) != 1) return 0;
-    
-    for (int i = 0; i < q; i++) {
-        scanf("%s %d", cmd, &x);
-        
-        if (cmd[0] == 'i') {
-            int del = -1;
-        for (int step = 0; step < SIZE; step++) {
-            int pos = ((x % SIZE) + SIZE + step) % SIZE;
-            if (table[pos] == x) { del = -1; break; }
-            if (table[pos] == -2 && del == -1) del = pos; 
-            if (table[pos] == -1) {
-                   if (del == -1) del = pos;
-                   break;
+
+    while (q--) {
+        char cmd[16];
+        int x;
+        if (scanf("%15s %d", cmd, &x) != 2) break;
+
+        int h = ((x % N) + N) % N;
+
+        if (strcmp(cmd, "insert") == 0) {
+            int del_idx = -1, dup = 0;
+            for (int i = 0; i < N; i++) {
+                int k = (h + i) % N;
+                if (t[k] == x) { dup = 1; break; }
+                if (t[k] == DEL && del_idx == -1) del_idx = k;
+                if (t[k] == EMPTY) {
+                    t[del_idx != -1 ? del_idx : k] = x;
+                    dup = 1;
+                    break;
+                }
             }
-        }
-        if (del != -1) table[del] = x;
-        
-        } else if (cmd[0] == 'd') {
-        int step;
-    for (step = 0; step < SIZE; step++) {
-        int pos = ((x % SIZE) + SIZE + step) % SIZE;
-        if (table[pos] == -1) break;
-        if (table[pos] == x) { table[pos] = -2; break; }
-        }
-    }else if (cmd[0] == 'f') {
-        int step;
-        for (step = 0; step < SIZE; step++) {
-            int pos = ((x % SIZE) + SIZE + step) % SIZE;
-            if (table[pos] == -1) { step = SIZE; break; }
-            if (table[pos] == x) break;
-        }
-        printf("%s\n", step < SIZE ? "FOUND" : "NOT_ FOUND");
+            if (!dup && del_idx != -1) t[del_idx] = x;
+        } else if (strcmp(cmd, "delete") == 0) {
+            for (int i = 0; i < N; i++) {
+                int k = (h + i) % N;
+                if (t[k] == EMPTY) break;
+                if (t[k] == x) { t[k] = DEL; break; }
+            }
+        } else if (strcmp(cmd, "find") == 0) {
+            int found = 0;
+            for (int i = 0; i < N; i++) {
+                int k = (h + i) % N;
+                if (t[k] == EMPTY) break;
+                if (t[k] == x) { found = 1; break; }
+            }
+            puts(found ? "FOUND" : "NOT_FOUND");
         }
     }
     return 0;
