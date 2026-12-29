@@ -17,7 +17,7 @@ int main(void)
         if (cmd[0] == 'i') {
             int del = -1;
         for (int step = 0; step < SIZE; step++) {
-            int pos = (x + step) % SIZE;
+            int pos = ((x % SIZE) + SIZE + step) % SIZE;
             if (table[pos] == x) { del = -1; break; }
             if (table[pos] == -2 && del == -1) del = pos; 
             if (table[pos] == -1) {
@@ -30,14 +30,14 @@ int main(void)
         } else if (cmd[0] == 'd') {
         int step;
     for (step = 0; step < SIZE; step++) {
-        int pos = (x + step) % SIZE;
+        int pos = ((x % SIZE) + SIZE + step) % SIZE;
         if (table[pos] == -1) break;
         if (table[pos] == x) { table[pos] = -2; break; }
         }
     }else if (cmd[0] == 'f') {
         int step;
         for (step = 0; step < SIZE; step++) {
-            int pos = (x + step) % SIZE;
+            int pos = ((x % SIZE) + SIZE + step) % SIZE;
             if (table[pos] == -1) { step = SIZE; break; }
             if (table[pos] == x) break;
         }
